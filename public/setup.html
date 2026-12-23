@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Setup Admin - Termux Panel</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <h1>Setup Admin Panel</h1>
+      <p class="sub">Buat username dan password admin pertama kali untuk mengunci Termux Panel kamu.</p>
+      <div id="err" class="alert-error"></div>
+      <form id="setupForm">
+        <div class="form-group">
+          <label>Username Admin</label>
+          <input type="text" id="username" placeholder="Contoh: admin" required minlength="3" />
+        </div>
+        <div class="form-group">
+          <label>Password Admin</label>
+          <input type="password" id="password" placeholder="Minimal 4 karakter" required minlength="4" />
+        </div>
+        <button type="submit" class="btn btn-full">Buat Akun & Masuk</button>
+      </form>
+    </div>
+  </div>
+  <script>
+    const form = document.getElementById('setupForm');
+    const err = document.getElementById('err');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      err.style.display = 'none';
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const res = await fetch('/api/setup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        err.textContent = data.error || 'Gagal membuat akun.';
+        err.style.display = 'block';
+        return;
+      }
+      window.location.href = '/';
+    });
+  </script>
+</body>
+</html>
