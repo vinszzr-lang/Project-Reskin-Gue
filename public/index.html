@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Termux Panel - Node.js Controller</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      Termux Panel <span class="badge" id="nodeVerBadge">Node.js</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span id="userLabel" style="font-size:13px;color:var(--muted);"></span>
+      <button class="btn btn-secondary btn-sm" id="logoutBtn">Logout</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h2>Projects</h2>
+        <button class="btn btn-sm" id="newProjectBtn">+ New</button>
+      </div>
+      <div id="projectList" class="project-list"></div>
+    </aside>
+
+    <main class="main">
+      <div id="emptyState" class="empty-state">
+        <h2>Belum ada project dipilih</h2>
+        <p style="margin:8px 0 16px;">Klik <b>+ New</b> untuk membuat project Node.js baru.</p>
+      </div>
+
+      <div id="projectView" style="display:none;">
+        <div class="panel-header">
+          <div class="panel-title">
+            <h1 id="projName">Project</h1>
+            <span id="projStatus" class="status-pill offline">offline</span>
+          </div>
+          <div class="power-controls">
+            <button class="btn btn-success" id="btnStart">Start</button>
+            <button class="btn btn-warning" id="btnRestart">Restart</button>
+            <button class="btn btn-danger" id="btnStop">Stop</button>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="console">Console</button>
+          <button class="tab-btn" data-tab="startup">Startup</button>
+          <button class="tab-btn" data-tab="files">Files / Upload ZIP</button>
+        </div>
+
+        <!-- Console Tab -->
+        <section id="tab-console" class="tab-content">
+          <div class="terminal-box">
+            <div class="terminal-toolbar">
+              <span id="pidLabel">PID: -</span>
+              <button class="btn btn-secondary btn-sm" id="clearLogBtn">Clear Log</button>
+            </div>
+            <div id="terminalOutput" class="terminal-output"></div>
+            <form id="stdinForm" class="terminal-input-row">
+              <input type="text" id="stdinInput" placeholder="Ketik perintah stdin lalu Enter..." autocomplete="off" />
+              <button type="submit" class="btn" style="border-radius:0;">Send</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- Startup Tab -->
+        <section id="tab-startup" class="tab-content" style="display:none;">
+          <div class="card">
+            <form id="startupForm">
+              <div class="form-group">
+                <label>Start Command</label>
+                <input type="text" id="editStartCommand" placeholder="npm start" required />
+                <small style="color:var(--muted);display:block;margin-top:6px;">
+                  Default: <code>npm start</code> (otomatis baca <code>scripts.start</code> di <code>package.json</code>). Bisa diganti misal <code>node index.js</code>.
+                </small>
+              </div>
+              <div class="form-group" style="display:flex;align-items:center;gap:8px;">
+                <input type="checkbox" id="editAutoInstall" style="width:auto;" />
+                <label for="editAutoInstall" style="margin:0;text-transform:none;font-size:13px;color:var(--text);">
+                  Otomatis <code>npm install</code> saat Start jika <code>node_modules</code> belum ada
+                </label>
+              </div>
+              <button type="submit" class="btn">Simpan Startup</button>
+            </form>
+          </div>
+          <div class="card" style="border-color:rgba(239,68,68,0.4);">
+            <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">
+              Folder project di Termux: <code id="projPathText"></code>
+            </p>
+            <button class="btn btn-danger btn-sm" id="deleteProjectBtn">Hapus Project Ini</button>
+          </div>
+        </section>
+
+        <!-- Files Tab -->
+        <section id="tab-files" class="tab-content" style="display:none;">
+          <div class="card">
+            <form id="uploadForm" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+              <input type="file" id="fileInput" required style="flex:1;" />
+              <button type="submit" class="btn">Upload (ZIP otomatis ekstrak)</button>
+            </form>
+            <div id="uploadMsg" style="margin-top:10px;font-size:13px;color:var(--success);"></div>
+            <ul id="fileList" class="file-list"></ul>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Create Project Modal -->
+  <div id="createModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>New Project</h3>
+      <div id="createErr" class="alert-error"></div>
+      <form id="createForm">
+        <div class="form-group">
+          <label>Nama Project</label>
+          <input type="text" id="newProjName" placeholder="Contoh: bot-wa" required />
+        </div>
+        <div class="form-group">
+          <label>Runtime</label>
+          <select id="newProjRuntime">
+            <option value="nodejs">Node.js (v20)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Start Command</label>
+          <input type="text" id="newProjStart" value="npm start" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="cancelCreateBtn">Batal</button>
+          <button type="submit" class="btn">Buat Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
